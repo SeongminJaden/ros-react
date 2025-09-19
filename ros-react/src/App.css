@@ -1,0 +1,25 @@
+/* src/App.css */
+
+.App {
+  text-align: center;
+  font-family: Arial, sans-serif;
+  background-color: #f4f4f9;
+  min-height: 100vh;
+}
+
+.App-header {
+  background-color: #282c34;
+  padding: 20px;
+  color: white;
+}
+
+main {
+  padding: 20px;
+}
+
+img {
+  margin-top: 20px;
+  max-width: 100%;
+  height: auto;
+  cursor: crosshair;
+}
