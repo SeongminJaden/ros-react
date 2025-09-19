@@ -2,14 +2,14 @@ import React, { useState } from 'react';
 
 function InputForm() {
   const [inputValue, setInputValue] = useState('');  // 입력값 상태 관리
-  const [response, setResponse] = useState(''); // 서버 응답을 저장할 상태
+  const [response, setResponse] = useState('');      // 서버 응답 상태 관리
 
   // 입력값 변경 시 처리
   const handleInputChange = (event) => {
     setInputValue(event.target.value);
   };
 
-  // 버튼 클릭 시 입력값을 FastAPI 서버로 전송하고 응답 받기
+  // 버튼 클릭 시 FastAPI 서버에 요청
   const handleButtonClick = async () => {
     console.log('입력값:', inputValue);
 
@@ -19,33 +19,50 @@ function InputForm() {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ prompt: inputValue }),  // 입력값을 prompt 필드로 전송
+        body: JSON.stringify({ prompt: inputValue }),
       });
 
+      const data = await res.json(); // 응답 본문 파싱
+
       if (!res.ok) {
-        throw new Error('서버 오류');
+        // 상태코드가 200이 아닌 경우도 메시지를 출력
+        console.warn('서버 오류 응답:', data);
+        setResponse(data.message || '오류 발생');
+        return;
       }
 
-      const data = await res.json();
-      setResponse(data.message);  // 서버 응답을 상태에 저장
+      // 정상 응답 처리
+      console.log('서버 응답:', data);
+      setResponse(data.message);
+
     } catch (error) {
-      console.error('Error:', error);
+      console.error('네트워크 오류:', error);
+      setResponse('요청 실패: ' + error.message);
     }
   };
 
   return (
-    <div>
+    <div style={{ maxWidth: '500px', margin: '0 auto' }}>
       <h2>ChatGPT와 연동하기</h2>
+
       <input
         type="text"
         value={inputValue}
         onChange={handleInputChange}
         placeholder="ChatGPT에 질문을 입력하세요"
-        style={{ padding: '10px', fontSize: '16px', marginBottom: '10px' }}
+        style={{
+          width: '100%',
+          padding: '10px',
+          fontSize: '16px',
+          marginBottom: '10px',
+          boxSizing: 'border-box'
+        }}
       />
+
       <button
         onClick={handleButtonClick}
         style={{
+          width: '100%',
           padding: '10px 20px',
           fontSize: '16px',
           backgroundColor: '#4CAF50',
@@ -57,13 +74,13 @@ function InputForm() {
         전송
       </button>
 
-      {/* 서버에서 받은 응답 출력 */}
-      {response && (
-        <div>
-          <h3>ChatGPT 응답:</h3>
-          <p>{response}</p>
-        </div>
-      )}
+      {/* 서버 응답 표시 */}
+      <div style={{ marginTop: '20px', backgroundColor: '#f2f2f2', padding: '15px', borderRadius: '8px' }}>
+        <h3>ChatGPT 응답:</h3>
+        <p style={{ whiteSpace: 'pre-wrap' }}>
+          {response || '응답 대기 중...'}
+        </p>
+      </div>
     </div>
   );
 }
